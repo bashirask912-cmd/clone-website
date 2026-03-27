@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreamFlix - Watch Movies & TV Shows Online</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Netflix+Sans,Noto+Sans,Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #141414;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: transparent;
+            transition: background 0.3s ease;
+        }
+
+        .header.scrolled {
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #e50914;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2.5rem;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #e50914;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 0.8rem 3rem 0.8rem 1rem;
+            border: none;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            width: 300px;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input::placeholder {
+            color: #aaa;
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 1rem;
+            color: #aaa;
+        }
+
+        .profile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e50914, #f40612);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 90vh;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1489599825151-ecab2efd930d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            padding: 0 4%;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 600px;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero-desc {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #000;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #fff;
+            border: 1px solid #fff;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255,255,255,0.2);
+        }
+
+        /* Content Rows */
+        .content-row {
+            padding: 3rem 4% 2rem;
+            position: relative;
+        }
+
+        .row-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-left: 4%;
+        }
+
+        .movies-list {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 0 4%;
+            scroll-behavior: smooth;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .movies-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .movie-card {
+            min-width: 250px;
+            height: 350px;
+            background-size: cover;
+            background-position: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .movie-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            color: #fff;
+            padding: 1.5rem 1rem 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .movie-card:hover .movie-overlay {
+            opacity: 1;
+        }
+
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .movie-year {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* Featured Row */
+        .featured-row {
+            padding: 4rem 4%;
+        }
+
+        .featured-card {
+            height: 70vh;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            display: flex;
+            align-items: flex-end;
+            padding: 3rem;
+            position: relative;
+        }
+
+        .featured-content {
+            max-width: 500px;
+        }
+
+        .featured-title {
+            font-size: 3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .featured-desc {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        /* Categories */
+        .categories {
+            padding: 3rem 4%;
+            background: #1f1f1f;
+        }
+
+        .category-chips {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            padding: 1rem 0;
+        }
+
+        .category-chip {
+            padding: 0.6rem 1.5rem;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .category-chip:hover,
+        .category-chip.active {
+            background: #e50914;
+            border-color: #e50914;
+        }
+
+        /* Footer */
+        .footer {
+            background: #000;
+            padding: 4rem 4% 2rem;
+            border-top: 8px solid #333;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .footer-link {
+            color: #ccc;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-link:hover {
+            color: #fff;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid #333;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .search-input {
+                width: 200px;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+
+            .movies-list {
+                gap: 0.8rem;
+            }
+
+            .movie-card {
+                min-width: 200px;
+                height: 280px;
+            }
+        }
+
+        /* Scroll Indicators */
+        .scroll-indicator {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+
+        .scroll-left {
+            left: 1rem;
+        }
+
+        .scroll-right {
+            right: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" id="header">
+        <a href="#" class="logo">StreamFlix</a>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Movies</a></li>
+                <li><a href="#">TV Shows</a></li>
+                <li><a href="#">New & Popular</a></li>
+                <li><a href="#">My List</a></li>
+            </ul>
+        </nav>
+        <div class="header-actions">
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search movies and TV shows...">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+            <div class="profile-icon">JD</div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">The Dark Knight</h1>
+            <p class="hero-desc">When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests of his ability to fight injustice.</p>
+            <div class="hero-buttons">
+                <a href="#" class="btn btn-primary">
+                    <i class="fas fa-play"></i>
+                    Play
+                </a>
+                <a href="#" class="btn btn-secondary">
+                    <i class="fas fa-plus"></i>
+                    My List
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Movie -->
+    <section class="featured-row">
+        <div class="featured-card">
+            <div class="featured-content">
+                <h2 class="featured-title">Dune: Part Two</h2>
+                <p class="featured-desc">Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family.</p>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <a href="#" class="btn btn-primary" style="background: #fff; color: #000;">
+                        <i class="fas fa-play"></i> Watch Now
+                    </a>
+                    <a href="#" class="btn btn-secondary" style="border: 1px solid rgba(255,255,255,0.5);">
+                        <i class="fas fa-plus"></i> Add List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Chips -->
+    <section class="categories">
+        <div class="category-chips">
+            <span class="category-chip active">Action</span>
+            <span class="category-chip">Drama</span>
+            <span class="category-chip">Comedy</span>
+            <span class="category-chip">Thriller</span>
+            <span class="category-chip">Sci-Fi</span>
+            <span class="category-chip">Horror</span>
+            <span class="category-chip">Romance</span>
+            <span class="category-chip">Documentary</span>
+        </div>
+    </section>
+
+    <!-- Trending Movies Row -->
+    <section class="content-row">
+        <h2 class="row-title">Trending Now</h2>
+        <div class="movies-list" id="trending-list">
+            <div class="movie-card" style="background-image: url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                <div class="movie-overlay">
+                    <div class="movie-title">Oppenheimer</div>
+                    <div class="movie-year">2023 • Drama</div>
+                </div>
+            </div>
+            <div class="movie-card" style="background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                <div class="movie-overlay">
+                    <div class="movie-title">Barbie</div>
+                    <div class="movie-year">2023 • Comedy</div>
+                </div>
+            </div>
+            <div class="movie-card" style="background-image: url('https://images.unsplash.com/photo-1687360444813-8c61567a0a69?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                <div class="movie-overlay">
+                    <div class="movie-title">John Wick 4</div>
+                    <div class="movie-year">2023 • Action</div>
+                </div>
+            </div>
+            <div class="movie-card" style="background-image: url('https://images.unsplash.com/photo-1701564898102-ccc3e2c8e9a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                <div class="movie-overlay">
+                    <div class="movie-title">Spider-Man</div>
+                    <div class="movie-year">2021 • Action</div>
+                </div>
+            </div>
+            <div class="movie-card" style="background-image: url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                <div class="movie-overlay">
+                    <div class="movie-title">Inception</div>
+                    <div class="movie-year">2010 • Sci-Fi</div>
+                </div>
+            </div>
+            <div class="movie-card" style="background-image: url('https://images.unsplash.com/photo-1489599825151-ecab2efd930d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                <div class="movie-overlay">
+                    <div class="movie-title">Interstellar</div>
+                    <div class="movie-year">2014 • Sci-Fi</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Top Rated Row -->
+    <section class="content-row">
+        <h2 class="row-title">Top Rated</h2>
+        <div class="movies-list" id="toprated-list">
+            <div class="movie-card" style="background-image: url('https://images.unsplash.com/photo-1605016038086-fd5a9c383b23?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                <div class="movie-overlay">
+                    <div class="movie-title">The Godfather</div>
+                    <div class="movie-year">1972 • Crime</div>
+                </div>
+            </div>
+            <div class="movie-card" style="background-image: url('https://images.unsplash.com/photo-1578494891444-6d5f5360e9d2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80')">
+                <div class="movie-overlay">
+                    <div class="movie-title">Pulp Fiction</div>
+                    <div class="movie-year">1994 • Crime</div>
+                </div>
+            </
